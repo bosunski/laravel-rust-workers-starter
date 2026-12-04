@@ -8,6 +8,8 @@
         "dev:vite": "vp dev",
         "build": "vp build",
         "build:workers": "vp build && vp build --ssr --mode workers-ssr",
+        "build:worker": "npm run build:workers && cd workers && worker-build --release -- --locked",
+        "dev:workers": "npm run build:worker && npm exec --yes --package=wrangler@4.170.0 -- wrangler dev --local --config workers/wrangler.jsonc",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "tsc --noEmit",
