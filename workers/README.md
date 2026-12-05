@@ -1,9 +1,12 @@
 # Run the official starter on Cloudflare Workers
 
-Build from the starter root with Node.js 24, Rust 1.99, `worker-build` 0.9.0, and Wrangler 4.170.0.
+## Run locally
+
+Install Node.js 24 and rustup, then run these commands from the starter root.
 
 ```sh
-rustup target add wasm32-unknown-unknown
+rustup toolchain install 1.99.0 --target wasm32-unknown-unknown
+export RUSTUP_TOOLCHAIN=1.99.0
 cargo install worker-build --version '=0.9.0' --locked
 npm ci
 ```
@@ -15,9 +18,22 @@ The Worker uses Laravel's encrypted cookie sessions. Create a local key once and
 npm run dev:workers
 ```
 
-Run `npm run build:worker` to build for deployment. On Cloudflare, choose a Worker name in `workers/wrangler.jsonc`, set `APP_URL` to its deployment
-URL, and supply `APP_KEY` as a Worker secret using `wrangler deploy --secrets-file` or the Cloudflare dashboard.
-Keep the same key across releases. `INERTIA_SSR` controls the Worker gateway and defaults to `true`.
+## Deploy to Cloudflare
+
+Sign in to Wrangler if needed. Create a separate deployment key once, then replace
+`your-laravel-worker` with the Worker name you want in your account.
+
+```sh
+npm exec --yes --package=wrangler@4.170.0 -- wrangler login
+(umask 077; set -o noclobber; printf 'APP_KEY=base64:%s\n' "$(openssl rand -base64 32)" > workers/.deploy.vars)
+npm run build:worker
+npm exec --yes --package=wrangler@4.170.0 -- wrangler deploy \
+  --config workers/wrangler.jsonc --name your-laravel-worker --secrets-file workers/.deploy.vars
+```
+
+Open the URL printed by Wrangler. Keep the same deployment key across releases.
+The app uses the request origin by default. Set `APP_URL` in Wrangler if you need to
+override it. `INERTIA_SSR` defaults to `true`.
 
 Rust runs the existing Laravel route and passes the Inertia page to React through a Wasm import. Vite builds the renderer from the starter's existing client entry. Wrangler serves the built browser assets, and the Rust build embeds the root view and its Vite asset tags. Both Rust and React run inside one Worker request.
 
