@@ -8,8 +8,8 @@
         "dev:vite": "vp dev",
         "build": "vp build",
         "build:workers": "vp build && vp build --ssr --mode workers-ssr",
-        "build:worker": "npm run build:workers && cd workers && worker-build --release -- --locked",
-        "dev:workers": "npm run build:worker && npm exec --yes --package=wrangler@4.170.0 -- wrangler dev --local --config workers/wrangler.jsonc",
+        "build:worker": "node workers/run.mjs build",
+        "dev:workers": "node workers/run.mjs dev",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "tsc --noEmit",
@@ -35,6 +35,7 @@
         "@vgpu/wgsl": "^0.6.0",
         "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",
+        "laravel-workers-vite": "https://codeload.github.com/bosunski/laravel-workers-adapter/tar.gz/9f65a216d6aadcd477cd4ffa9fa47705c44bc658",
         "nodemon": "3.1.11",
         "vite-plus": "1.8.0"
     },

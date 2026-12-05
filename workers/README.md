@@ -2,21 +2,16 @@
 
 ## Run locally
 
-Install Node.js 24 and rustup, then run these commands from the starter root.
+Install Node.js 24 and rustup, then run this command from the starter root.
 
 ```sh
-rustup toolchain install 1.99.0 --target wasm32-unknown-unknown
-export RUSTUP_TOOLCHAIN=1.99.0
-cargo install worker-build --version '=0.9.0' --locked
-npm ci
-```
-
-The Worker uses Laravel's encrypted cookie sessions. Create a local key once and keep it out of version control.
-
-```sh
-(umask 077; set -o noclobber; printf 'APP_KEY=base64:%s\n' "$(openssl rand -base64 32)" > workers/.dev.vars)
 npm run dev:workers
 ```
+
+The first run installs missing npm dependencies and the pinned Worker build tool,
+builds the app, and creates `workers/.dev.vars` with a local session key. An
+existing `.dev.vars` is reused. If you create that file yourself, include `APP_KEY`.
+Open the URL printed by Wrangler.
 
 ## Deploy to Cloudflare
 
@@ -45,7 +40,7 @@ fork revision. Update the two together so both use the same Laravel types.
 
 - `src/worker.rs` passes the existing Laravel application and its embedded views to the adapter.
 - `src/app.rs` and the Wasm module guards keep native database, authentication, and channel setup on the native target.
-- `vite.config.ts` builds the SSR renderer. The Inertia middleware and Worker build script opt into the adapter helpers.
+- `vite.config.ts` uses the adapter's `workersInertia(mode)` Vite plugin to build the SSR renderer. The Inertia middleware and Worker build script opt into the Rust helpers.
 - `workers/Cargo.toml` and `workers/wrangler.jsonc` build the existing app as WebAssembly and serve its static assets.
 
 The example uses cookie sessions and serves the official Welcome page with its existing routes and components.
